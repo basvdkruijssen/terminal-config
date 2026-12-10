@@ -25,12 +25,27 @@ that happen to share one machine-setup script for convenience:
   source root, so everything else in this repo (`README.md`, `scripts/`,
   `plugins/`, ...) is invisible to it and never gets deployed to `~`. Full design rationale and day-to-day chezmoi usage:
   [`docs/starship-prompt.md`](./docs/starship-prompt.md).
-- There is no build step or test suite for either half — "correctness" means
-  the plugin/marketplace JSON is valid, and for the dotfiles half, that the
+- There is no build step. `scripts/check.sh` is the test suite for both
+  halves, and CI runs it (see below) — "correctness" means the
+  plugin/marketplace JSON is valid, and for the dotfiles half, that the
   TOML/template files are valid and `chezmoi apply` produces the right output
   per OS.
 
-## Validating changes to the dotfiles half (no real build/test suite — use these)
+## Validating changes
+
+Run `scripts/check.sh` before pushing (`scripts/check.sh starship chezmoi` for
+just some sections; the header of the script lists them). CI runs the same
+script in `.github/workflows/validate.yml` with `CHECK_STRICT=1`, so a section
+whose tool is missing fails there instead of being skipped. It covers: manifest
+JSON, plugin version agreement and `claude plugin validate`; skill names and
+dangling skill references; `starship.toml` parsing, empty values and a floor on
+the Nerd Font glyph count (the "Critical gotcha" below — lower
+`MIN_BMP_GLYPHS`/`MIN_SUPPLEMENTARY_GLYPHS` in the script when you remove an icon
+on purpose); a chezmoi init/apply/verify into a scratch directory per OS
+(including the self-guarding `.ps1.tmpl`); PowerShell syntax; and that the two
+Desktop packagers produce identical output.
+
+The commands below are for debugging a single piece by hand.
 
 ```bash
 # Render/validate the prompt config directly, without touching the deployed one
@@ -40,8 +55,11 @@ STARSHIP_CONFIG="$(pwd)/home/dot_config/starship.toml" starship prompt
 # Preview what chezmoi would change on this machine without applying it
 chezmoi apply --source home -n -v      # or: chezmoi diff
 
-# Render a .tmpl file the way chezmoi would (simulates `chezmoi init` prompts)
-chezmoi execute-template --init --promptString machineType=work < path/to/file.tmpl
+# Render a .tmpl file the way chezmoi would. `--promptString` is keyed on the
+# prompt TEXT, not the variable name, and `promptStringOnce` returns an existing
+# answer from your real config first, so point --config at an empty scratch file
+chezmoi execute-template --init --no-tty --config /tmp/empty.toml \
+  --promptString "Machine type (work/personal)=personal" < path/to/file.tmpl
 
 # Shell script syntax check
 bash -n home/dot_config/shell/init.sh
