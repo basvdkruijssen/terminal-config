@@ -16,9 +16,13 @@ install all four plugins. See [`NOTICE.md`](../NOTICE.md) for licensing.
 
 ## `bvdk-pstack-discipline` (vendored)
 
-Version 1.0.1. 27 skills and 1 agent, in
-`plugins/bvdk-pstack-discipline/`. They are copied verbatim from pstack (MIT,
-Lauren Tan), with no changes to the skill text.
+Version 1.0.2. 27 skills and 1 agent, in
+`plugins/bvdk-pstack-discipline/`. They are pstack's text (MIT, Lauren Tan) as
+first imported on 2026-09-11. Upstream has changed most files since and this
+repo has not been re-synced. Four files differ from that import: `unslop` is
+model-invoked, `no-comments` and `comment-sicko` are adapted to Claude Code, and
+`principle-prove-it-works` no longer points at the unported `show-me-your-work`.
+[`NOTICE.md`](../NOTICE.md) lists the changes.
 
 All but `unslop` set `disable-model-invocation: true`. Claude never picks them
 on its own, so they don't compete with auto-invoked skills from other plugins.

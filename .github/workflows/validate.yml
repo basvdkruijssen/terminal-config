@@ -1,0 +1,60 @@
+name: Validate
+
+# Runs scripts/check.sh, the same script to run locally before pushing (see its
+# header for what each section checks). CHECK_STRICT=1 makes a missing tool a
+# failure instead of a skip, so a runner image change cannot quietly turn a
+# check off.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  repo-checks:
+    name: repo-checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # `claude plugin validate` is the authoritative schema check for the
+      # plugin and marketplace manifests. It needs no login.
+      - name: Install the Claude Code CLI
+        run: npm install -g @anthropic-ai/claude-code
+
+      - name: Run checks
+        env:
+          CHECK_STRICT: "1"
+        run: bash scripts/check.sh manifests skills starship powershell packagers
+
+  chezmoi:
+    name: chezmoi-${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+
+      # Go ships on every runner image, so one command installs chezmoi on all
+      # three OSes without a package manager.
+      - name: Install chezmoi
+        run: |
+          go install github.com/twpayne/chezmoi/v2@latest
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+
+      # Renders and applies the dotfiles for this OS into a scratch directory.
+      # The Windows-only module-install script is excluded from apply and only
+      # rendered, so nothing is installed.
+      - name: Run checks
+        env:
+          CHECK_STRICT: "1"
+        run: bash scripts/check.sh chezmoi

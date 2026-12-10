@@ -10,6 +10,19 @@ A new `principle-*` skill lands in the Desktop bundle automatically. A new
 standalone skill needs adding to the `STANDALONE` list in both
 `scripts/package-desktop-skills.*` to get its own Desktop zip.
 
+## Running the checks
+
+`scripts/check.sh` validates both halves of the repo and CI runs it on every
+push and pull request. Run it before pushing. It skips a section whose tool is
+missing locally, and CI treats that as a failure. The script's header lists the
+sections and what each checks.
+
+Two numbers in it are ratchets. `MIN_BMP_GLYPHS` and `MIN_SUPPLEMENTARY_GLYPHS`
+are the Nerd Font glyph counts `starship.toml` must keep, so a silently dropped
+icon fails the check. Lower the matching number in the same commit when you
+remove an icon on purpose. The plugin version in `plugin.json` and
+`marketplace.json` must also match, so bump both together.
+
 ## Pulling upstream pstack changes
 
 The pstack skills are a manual port. Re-check the source files listed in
