@@ -44,12 +44,18 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      # Go ships on every runner image, so one command installs chezmoi on all
-      # three OSes without a package manager.
+      # chezmoi's go.mod has replace directives, so `go install` refuses it.
+      # Use the official installer (as scripts/setup.sh does) on Linux and
+      # macOS, and Chocolatey, which every Windows runner has, on Windows.
       - name: Install chezmoi
+        if: runner.os != 'Windows'
         run: |
-          go install github.com/twpayne/chezmoi/v2@latest
-          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+          sh -c "$(curl -fsLS get.chezmoi.io)" -- -b "$HOME/.local/bin"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Install chezmoi
+        if: runner.os == 'Windows'
+        run: choco install chezmoi --yes --no-progress
 
       # Renders and applies the dotfiles for this OS into a scratch directory.
       # The Windows-only module-install script is excluded from apply and only
