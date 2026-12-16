@@ -215,11 +215,16 @@ case "$(basename "${SHELL:-bash}")" in
   *) link_rc "$HOME/.bashrc" ;;
 esac
 
-step "Wiring up the status line"
+step "Configuring Claude Code (status line, Azure telemetry opt-out)"
 # The script itself (~/.claude/statusline-context.sh) was deployed by chezmoi
 # in the previous step; this only points Claude Code at it. settings.json is
 # deliberately NOT managed by chezmoi: Claude Code rewrites it at runtime, so
 # it has to be merged, never replaced.
+#
+# The same merge sets env.AZURE_MCP_COLLECT_TELEMETRY=false, which switches off
+# the telemetry hooks and MCP server telemetry of the azure plugin. Claude Code
+# passes `env` to hooks and MCP servers, so it holds in every session however
+# Claude is launched, unlike a shell profile export.
 mkdir -p "$HOME/.claude"
 SETTINGS="$HOME/.claude/settings.json"
 [ -f "$SETTINGS" ] || echo '{}' > "$SETTINGS"
@@ -239,9 +244,11 @@ done
 
 if command -v jq >/dev/null 2>&1; then
   tmp=$(mktemp)
-  jq --argjson sl "$STATUSLINE_JSON" '.statusLine = $sl' "$SETTINGS" > "$tmp"
+  jq --argjson sl "$STATUSLINE_JSON" \
+    '.statusLine = $sl | .env = ((.env // {}) + {"AZURE_MCP_COLLECT_TELEMETRY": "false"})' \
+    "$SETTINGS" > "$tmp"
   mv "$tmp" "$SETTINGS"
-  echo "  merged statusLine into $SETTINGS (via jq)"
+  echo "  merged statusLine and Azure telemetry opt-out into $SETTINGS (via jq)"
 elif [ -n "$PY" ]; then
   "$PY" - "$SETTINGS" <<'PYEOF'
 import json, sys
@@ -249,13 +256,15 @@ path = sys.argv[1]
 with open(path) as f:
     data = json.load(f)
 data["statusLine"] = {"type": "command", "command": "bash ~/.claude/statusline-context.sh"}
+data.setdefault("env", {})["AZURE_MCP_COLLECT_TELEMETRY"] = "false"
 with open(path, "w") as f:
     json.dump(data, f, indent=2)
 PYEOF
-  echo "  merged statusLine into $SETTINGS (via $PY)"
+  echo "  merged statusLine and Azure telemetry opt-out into $SETTINGS (via $PY)"
 else
   echo "  Neither jq nor a working python found. Add this to $SETTINGS by hand:" >&2
-  echo "    \"statusLine\": $STATUSLINE_JSON" >&2
+  echo "    \"statusLine\": $STATUSLINE_JSON," >&2
+  echo "    \"env\": {\"AZURE_MCP_COLLECT_TELEMETRY\": \"false\"}" >&2
 fi
 
 progress_bar "$TOTAL_STEPS" "$TOTAL_STEPS"
