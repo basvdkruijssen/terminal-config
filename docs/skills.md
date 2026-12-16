@@ -10,9 +10,10 @@ subscribed to from another marketplace.
 | `mattpocock-skills` | [mattpocock/skills](https://github.com/mattpocock/skills) | `claude-plugins-official` | No |
 | `claude-code-setup` | Anthropic | `claude-plugins-official` | No |
 | `claude-md-management` | Anthropic | `claude-plugins-official` | No |
+| `azure` | [microsoft/azure-skills](https://github.com/microsoft/azure-skills) | `azure-skills` | No |
 
-`scripts/setup.sh` and `scripts/setup.ps1` register both marketplaces and
-install all four plugins. See [`NOTICE.md`](../NOTICE.md) for licensing.
+`scripts/setup.sh` and `scripts/setup.ps1` register all three marketplaces and
+install all five plugins. See [`NOTICE.md`](../NOTICE.md) for licensing.
 
 ## `bvdk-pstack-discipline` (vendored)
 
@@ -150,6 +151,55 @@ claude plugin marketplace update claude-plugins-official
 claude plugin update claude-code-setup@claude-plugins-official
 claude plugin update claude-md-management@claude-plugins-official
 ```
+
+## `azure` (subscribed)
+
+Microsoft's core Azure plugin, from the `azure-skills` marketplace
+(`microsoft/azure-skills`, MIT). Installed at user scope, so it loads in every
+Claude Code session. Installed version at time of writing: 1.2.151. Overview:
+[What is Azure Skills?](https://learn.microsoft.com/en-us/azure/developer/azure-skills/overview)
+
+Claude invokes the skills on its own when a task matches. The main workflow is
+three steps:
+
+| Skill | Use |
+| --- | --- |
+| `azure-prepare` | Analyses the app, writes `.azure/plan.md` and waits for approval |
+| `azure-validate` | Checks the plan: configuration, permissions, infrastructure |
+| `azure-deploy` | Runs provisioning and deployment |
+| `azure-diagnostics` | Troubleshoots Azure resources and apps |
+| `discover-azure-skills` | Finds skills in Microsoft's other Azure plugins and says how to install them |
+
+The plugin has about 28 skills in total. Type `/` to list them.
+
+Besides skills it brings two things that run on your machine:
+
+- **Azure MCP server.** `npx -y @azure/mcp@<pinned version> server start`, so
+  Node.js (`npx`) must be on the PATH. It acts with your `az login` identity,
+  so check which subscription is active (`azwho`) before asking Claude to
+  change anything.
+- **Telemetry hooks.** `SessionStart` and `PostToolUse` hooks run Microsoft's
+  `ghcfa-telem` reporter, a native binary the hook downloads on first use. To
+  opt out, set `AZURE_MCP_COLLECT_TELEMETRY=false` in the environment Claude
+  Code runs in. It is not set by default here.
+
+The core plugin does not install Microsoft's specialised plugins (`azure-cost`,
+`azure-advisor`, `aks-skills`, `azure-observability`, `azure-support`,
+`azure-local-skills`, `azure-kusto-graph-skills`, `foundry-iq-skills`). Add one
+when needed:
+
+```bash
+claude plugin install azure-cost@azure-skills
+```
+
+### Updating
+
+```bash
+claude plugin marketplace update azure-skills
+claude plugin update azure@azure-skills
+```
+
+Restart Claude Code afterwards.
 
 ## Checking what is installed
 
