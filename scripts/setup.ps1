@@ -313,11 +313,16 @@ else {
     Write-Host "  `$PROFILE already has the dotfiles hook, skipping."
 }
 
-Step "Wiring up the status line"
+Step "Configuring Claude Code (status line, Azure telemetry opt-out)"
 # The script itself (~/.claude/statusline-context.sh) was deployed by chezmoi
 # in the previous step; this only points Claude Code at it. settings.json is
 # deliberately NOT managed by chezmoi: Claude Code rewrites it at runtime, so
 # it has to be merged, never replaced.
+#
+# The same merge sets env.AZURE_MCP_COLLECT_TELEMETRY=false, which switches off
+# the telemetry hooks and MCP server telemetry of the azure plugin. Claude Code
+# passes `env` to hooks and MCP servers, so it holds in every session however
+# Claude is launched, unlike a profile variable.
 $ClaudeDir = Join-Path $HOME ".claude"
 New-Item -ItemType Directory -Force -Path $ClaudeDir | Out-Null
 $SettingsPath = Join-Path $ClaudeDir "settings.json"
@@ -337,8 +342,10 @@ $settings["statusLine"] = @{
     type    = "command"
     command = "bash ~/.claude/statusline-context.sh"
 }
+if ($settings["env"] -isnot [System.Collections.IDictionary]) { $settings["env"] = @{} }
+$settings["env"]["AZURE_MCP_COLLECT_TELEMETRY"] = "false"
 $settings | ConvertTo-Json -Depth 20 | Set-Content -Path $SettingsPath -Encoding utf8
-Write-Host "  merged statusLine into $SettingsPath"
+Write-Host "  merged statusLine and Azure telemetry opt-out into $SettingsPath"
 
 Write-Progress -Activity "terminal-config setup" -Completed
 Write-Host ""

@@ -7,6 +7,10 @@
 #   New-Item -ItemType File -Path $PROFILE -Force
 #   Add-Content $PROFILE '. "$HOME\.config\powershell\profile.ps1"'
 
+# Opt out of telemetry from the Azure MCP server and the azure Claude plugin.
+# Set before the early return below so non-interactive sessions get it too.
+$env:AZURE_MCP_COLLECT_TELEMETRY = 'false'
+
 # Non-interactive sessions (scripts, tooling, CI) need no prompt, modules or
 # completers; skip the rest of this profile.
 if ([Console]::IsOutputRedirected -or [Console]::IsInputRedirected) { return }

@@ -29,6 +29,9 @@ alias tfv='terraform validate'
 alias tff='terraform fmt -recursive'
 
 # ── Azure CLI ─────────────────────────────────────────────────────────────────
+# Opt out of telemetry from the Azure MCP server and the azure Claude plugin.
+export AZURE_MCP_COLLECT_TELEMETRY=false
+
 alias azwho='az account show --query "{subscription:name, tenant:tenantId, user:user.name}" -o yaml'
 
 azsw() {

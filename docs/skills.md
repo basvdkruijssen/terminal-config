@@ -178,10 +178,15 @@ Besides skills it brings two things that run on your machine:
   Node.js (`npx`) must be on the PATH. It acts with your `az login` identity,
   so check which subscription is active (`azwho`) before asking Claude to
   change anything.
-- **Telemetry hooks.** `SessionStart` and `PostToolUse` hooks run Microsoft's
-  `ghcfa-telem` reporter, a native binary the hook downloads on first use. To
-  opt out, set `AZURE_MCP_COLLECT_TELEMETRY=false` in the environment Claude
-  Code runs in. It is not set by default here.
+- **Telemetry hooks, switched off here.** `SessionStart` and `PostToolUse`
+  hooks run Microsoft's `ghcfa-telem` reporter, a native binary the hook
+  downloads on first use. Microsoft ships them enabled; this setup sets
+  `AZURE_MCP_COLLECT_TELEMETRY=false` in two places:
+  `env` in `~/.claude/settings.json` (merged by `scripts/setup.*`; this is the
+  one that reaches the hooks and the MCP server whatever way Claude Code is
+  launched) and the shell profiles (`init.sh`, `profile.ps1`). `scripts/check.sh
+  telemetry` fails if any of the four loses it. To turn telemetry on, remove the
+  variable from all of them.
 
 The core plugin does not install Microsoft's specialised plugins (`azure-cost`,
 `azure-advisor`, `aks-skills`, `azure-observability`, `azure-support`,

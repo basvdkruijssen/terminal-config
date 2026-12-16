@@ -15,6 +15,8 @@
 #               for this OS, with no CR in shell scripts
 #   powershell  every .ps1 and .ps1.tmpl parses
 #   packagers   the .sh and .ps1 Desktop packagers produce identical skills
+#   telemetry   both setup scripts and both shell profiles still opt out of the
+#               azure plugin's telemetry (AZURE_MCP_COLLECT_TELEMETRY)
 #
 # A section whose tool is missing is skipped with a note. CHECK_STRICT=1 turns
 # a skip into a failure; CI sets it so a missing tool cannot hide a check.
@@ -200,6 +202,18 @@ check_manifests() {
 
 check_skills() { run_py skills "skills: names match folders, no dangling skill references"; }
 
+check_telemetry() {
+  local f missing=""
+  for f in scripts/setup.sh scripts/setup.ps1 home/dot_config/shell/init.sh home/dot_config/powershell/profile.ps1; do
+    grep -Fq "AZURE_MCP_COLLECT_TELEMETRY" "$f" || missing="$missing $f"
+  done
+  if [ -z "$missing" ]; then
+    pass "telemetry: Azure opt-out present in setup scripts and shell profiles"
+  else
+    fail "telemetry: Azure opt-out" "AZURE_MCP_COLLECT_TELEMETRY missing from:$missing"
+  fi
+}
+
 check_starship() { run_py starship "starship.toml: parses, no empty values, glyphs intact"; }
 
 # True when the file contains a carriage return. Compares byte counts rather
@@ -358,11 +372,11 @@ check_packagers() {
 
 sections=("$@")
 if [ "${#sections[@]}" -eq 0 ]; then
-  sections=(manifests skills starship chezmoi powershell packagers)
+  sections=(manifests skills starship chezmoi powershell packagers telemetry)
 fi
 for section in "${sections[@]}"; do
   case "$section" in
-    manifests | skills | starship | chezmoi | powershell | packagers) "check_$section" ;;
+    manifests | skills | starship | chezmoi | powershell | packagers | telemetry) "check_$section" ;;
     *)
       echo "unknown section: $section (see the header of this script)" >&2
       exit 2

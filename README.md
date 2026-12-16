@@ -70,7 +70,7 @@ Upload each zip in `dist/desktop-skills/`. Repeat after any skill change.
   invoked by Claude as needed.
 - `azure` skills (`azure-prepare`, `azure-validate`, `azure-deploy`,
   `azure-diagnostics` and others) are invoked by Claude on Azure tasks. Its
-  telemetry is on by default; see [`docs/skills.md`](./docs/skills.md#azure-subscribed).
+  telemetry is switched off by the setup; see [`docs/skills.md`](./docs/skills.md#azure-subscribed).
 
 ## Update
 
