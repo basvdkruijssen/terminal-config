@@ -12,6 +12,8 @@ stays identical.
     skills ported from pstack.
   - `mattpocock-skills`, `claude-code-setup`, `claude-md-management`: from
     Claude Code's official marketplace.
+  - `azure`: Microsoft's Azure skills and Azure MCP server, from the
+    `microsoft/azure-skills` marketplace.
 - **Global Claude Code config.** `~/.claude/CLAUDE.md` and a status line
   showing model, directory, git branch, context usage and rate limits.
 - **Terminal.** A [Starship](https://starship.rs) prompt for PowerShell 7,
@@ -66,6 +68,9 @@ Upload each zip in `dist/desktop-skills/`. Repeat after any skill change.
   example `@bvdk-pstack-discipline:principle-fix-root-causes`.
 - `mattpocock-skills` (`tdd`, `code-review`, `diagnosing-bugs` and others) are
   invoked by Claude as needed.
+- `azure` skills (`azure-prepare`, `azure-validate`, `azure-deploy`,
+  `azure-diagnostics` and others) are invoked by Claude on Azure tasks. Its
+  telemetry is on by default; see [`docs/skills.md`](./docs/skills.md#azure-subscribed).
 
 ## Update
 

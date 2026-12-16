@@ -89,3 +89,13 @@ Not vendored. It is installed as a live subscription to the official Claude
 Code plugin marketplace (`claude plugin install mattpocock-skills`), so nothing
 from it is copied into this repo and no notice is needed here. See `README.md`
 for the install step.
+
+## microsoft/azure-skills
+
+Source: [microsoft/azure-skills](https://github.com/microsoft/azure-skills)
+Author: Microsoft
+License: MIT
+
+Not vendored. `scripts/setup.*` register the `azure-skills` marketplace and
+install `azure@azure-skills` as a live subscription, so nothing from it is
+copied into this repo and no notice is needed here.

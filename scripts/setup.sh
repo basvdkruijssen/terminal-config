@@ -89,6 +89,8 @@ echo "  adding marketplace $MARKETPLACE_SOURCE..."
 claude plugin marketplace add "$MARKETPLACE_SOURCE"
 echo "  adding marketplace anthropics/claude-plugins-official (hosts mattpocock-skills)..."
 claude plugin marketplace add anthropics/claude-plugins-official
+echo "  adding marketplace microsoft/azure-skills (hosts the Azure plugin)..."
+claude plugin marketplace add microsoft/azure-skills
 echo "  installing bvdk-pstack-discipline@${MARKETPLACE_NAME}..."
 claude plugin install "bvdk-pstack-discipline@${MARKETPLACE_NAME}"
 echo "  installing mattpocock-skills..."
@@ -96,6 +98,8 @@ claude plugin install mattpocock-skills
 echo "  installing claude-code-setup and claude-md-management (Anthropic's official helpers)..."
 claude plugin install claude-code-setup
 claude plugin install claude-md-management
+echo "  installing azure@azure-skills (Microsoft's Azure skills and Azure MCP server)..."
+claude plugin install azure@azure-skills --scope user
 echo "  plugins installed."
 
 step "Nerd Font"

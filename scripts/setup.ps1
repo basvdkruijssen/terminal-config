@@ -120,6 +120,8 @@ Write-Host "  adding marketplace $MarketplaceSource..."
 claude plugin marketplace add $MarketplaceSource
 Write-Host "  adding marketplace anthropics/claude-plugins-official (hosts mattpocock-skills)..."
 claude plugin marketplace add anthropics/claude-plugins-official
+Write-Host "  adding marketplace microsoft/azure-skills (hosts the Azure plugin)..."
+claude plugin marketplace add microsoft/azure-skills
 Write-Host "  installing bvdk-pstack-discipline@$MarketplaceName..."
 claude plugin install "bvdk-pstack-discipline@$MarketplaceName"
 Write-Host "  installing mattpocock-skills..."
@@ -127,6 +129,8 @@ claude plugin install mattpocock-skills
 Write-Host "  installing claude-code-setup and claude-md-management (Anthropic's official helpers)..."
 claude plugin install claude-code-setup
 claude plugin install claude-md-management
+Write-Host "  installing azure@azure-skills (Microsoft's Azure skills and Azure MCP server)..."
+claude plugin install azure@azure-skills --scope user
 Write-Host "  plugins installed."
 
 Step "Installing the Nerd Font (JetBrainsMono, $NerdFontVersion)"
